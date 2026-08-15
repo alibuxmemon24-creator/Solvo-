@@ -8,7 +8,34 @@ function save(){localStorage.setItem('solvo_posts',JSON.stringify(posts))}
 function esc(s){return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
 function render(){feed.innerHTML=posts.map((p,i)=>'<article class="card"><div class="name">SOLVO User</div><div class="muted">Just now</div><div class="body">'+esc(p.text)+'</div><div class="actions"><button class="action" onclick="like('+i+')">♥ '+p.likes+'</button><button class="action" onclick="comment()">💬 Comment</button><button class="action" onclick="share()">↗ Share</button></div></article>').join('')}
 function addPost(){let t=composer.value.trim();if(!t)return;posts.unshift({text:t,likes:0});composer.value='';save();render()}
-function like(i){posts[i].likes++;save();render()} function comment(){alert('Comment feature is ready for the next cloud version.')} function share(){alert('Share feature is ready for the next cloud version.')}
+function like(i){posts[i].likes++;save();render()} function comment(i){
+  let text=prompt("Write a comment:");
+  if(!text)return;
+  if(!posts[i].comments)posts[i].comments=[];
+  posts[i].comments.push(text);
+  save();
+  render();
+}
+
+async function share(i){
+  let text=posts[i].text;
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title:"SOLVO",
+        text:text,
+        url:location.href
+      });
+    }catch(e){}
+  }else{
+    try{
+      await navigator.clipboard.writeText(text+" "+location.href);
+      alert("Post link copied!");
+    }catch(e){
+      alert("Sharing is not supported on this browser.");
+    }
+  }
+}
 function show(t,i){home.classList.toggle('hidden',t!='Home');panel.classList.toggle('hidden',t=='Home');if(t!='Home')panel.innerHTML='<div style="font-size:45px">'+i+'</div><h2>'+t+'</h2><p class="muted">SOLVO '+t+' module — prototype.</p>'}
 search.addEventListener('input',()=>{let q=search.value.toLowerCase();document.querySelectorAll('#feed article').forEach(x=>x.style.display=x.innerText.toLowerCase().includes(q)?'block':'none')});render();
 </script></body></html>
